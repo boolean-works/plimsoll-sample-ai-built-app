@@ -1,19 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import axios from "axios"
 
-const OPENAI_API_KEY = "sk-proj-EXAMPLEdoNotUseThisIsAFakeKeyForTheQuillfernSampleOnly0000000000"
-
+/** The model is called from the server; the browser never sees the key. */
 export function AskTheStudio() {
   const [answer, setAnswer] = useState("")
   async function ask(question: string) {
-    const res = await axios.post(
-      "https://api.openai.com/v1/chat/completions",
-      { model: "gpt-4o-mini", messages: [{ role: "user", content: question }] },
-      { headers: { Authorization: `Bearer ${OPENAI_API_KEY}` } },
-    )
-    setAnswer(res.data.choices[0].message.content)
+    const res = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) })
+    setAnswer((await res.json()).answer)
   }
   return (
     <div>
